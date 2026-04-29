@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SamjhoAI — Idea Submission · AI for Bharat 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink: #0D1B2A;
+    --body: #1E3040;
+    --accent: #00A67E;
+    --accent2: #0073E6;
+    --light: #EAF6F2;
+    --light2: #F4F8FF;
+    --muted: #6B7F91;
+    --border: #D0E4DC;
+    --warn: #C0571A;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { font-size: 15px; }
+  body {
+    font-family: 'Syne', sans-serif;
+    color: var(--body);
+    background: #f9fbfc;
+    line-height: 1.7;
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; font-size: 12px; }
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    .cover { page-break-after: always; }
+    section { page-break-inside: avoid; }
+  }
+
+  /* LAYOUT */
+  .page { max-width: 900px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+  /* PRINT BUTTON */
+  .no-print {
+    position: fixed; top: 20px; right: 20px; z-index: 100;
+    background: var(--accent); color: white; border: none;
+    padding: 10px 20px; border-radius: 8px; font-family: 'Syne',sans-serif;
+    font-size: 0.85rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(0,166,126,0.3);
+  }
+  .no-print:hover { background: #008a69; }
+
+  /* COVER */
+  .cover {
+    background: var(--ink);
+    color: white;
+    padding: 4rem 3.5rem;
+    margin: 0 -2rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,166,126,0.18) 0%, transparent 70%);
+  }
+  .cover::after {
+    content: '';
+    position: absolute; bottom: -40px; left: 20%;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,115,230,0.12) 0%, transparent 70%);
+  }
+  .cover-eyebrow {
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: #7ECBB5; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .cover-eyebrow::before { content: ''; display: block; width: 30px; height: 1.5px; background: #7ECBB5; }
+  .cover-title {
+    font-size: clamp(2.8rem, 6vw, 4.5rem); font-weight: 800;
+    line-height: 1.05; letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .cover-accent { color: #00D4AA; }
+  .cover-sub {
+    font-size: 1.2rem; font-weight: 400; color: #8BAFC8;
+    margin-bottom: 2.5rem; max-width: 540px; line-height: 1.4;
+  }
+  .cover-meta {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1.5rem;
+  }
+  .meta-item { }
+  .meta-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: #5A7A8A; margin-bottom: 4px; }
+  .meta-val { font-size: 0.88rem; font-weight: 600; color: #BDD5E8; }
+
+  /* SECTION */
+  section { margin-bottom: 3rem; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 1.5rem; padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-num {
+    background: var(--accent); color: white;
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem; font-weight: 800; flex-shrink: 0;
+  }
+  h2 { font-size: 1.5rem; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+  h3 { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: 1.5rem 0 0.5rem; }
+  p { margin-bottom: 0.9rem; font-size: 0.95rem; }
+  
+  /* CALLOUT */
+  .callout {
+    background: var(--light); border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0; padding: 1rem 1.25rem;
+    margin: 1.2rem 0; font-size: 0.92rem;
+  }
+  .callout-label { font-family: 'IBM Plex Mono',monospace; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .callout-warn { border-color: var(--warn); background: #FFF4EE; }
+  .callout-warn .callout-label { color: var(--warn); }
+  .callout-blue { border-color: var(--accent2); background: var(--light2); }
+  .callout-blue .callout-label { color: var(--accent2); }
+
+  /* BULLETS */
+  ul.doc-list { list-style: none; padding: 0; margin: 0.5rem 0 1rem; }
+  ul.doc-list li { padding: 4px 0 4px 1.5rem; position: relative; font-size: 0.93rem; }
+  ul.doc-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  ul.doc-list.sub li::before { content: '◦'; }
+
+  /* TABLES */
+  .doc-table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.5rem; font-size: 0.88rem; }
+  .doc-table th { background: var(--ink); color: white; padding: 10px 14px; text-align: left; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; }
+  .doc-table th:first-child { border-radius: 8px 0 0 0; }
+  .doc-table th:last-child { border-radius: 0 8px 0 0; }
+  .doc-table td { padding: 9px 14px; border: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+  .doc-table tr:nth-child(even) td { background: var(--light); }
+  .doc-table .col-key { font-weight: 600; color: var(--ink); white-space: nowrap; }
+
+  /* STEP CARDS */
+  .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .step-card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; position: relative; overflow: hidden; }
+  .step-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent); }
+  .step-num { font-family: 'IBM Plex Mono',monospace; font-size: 0.7rem; color: var(--accent); margin-bottom: 4px; }
+  .step-title { font-size: 0.95rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .step-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  /* IMPACT METRICS */
+  .metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .metric { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; }
+  .metric-val { font-size: 2rem; font-weight: 800; color: var(--accent); line-height: 1; }
+  .metric-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .metric-from { font-size: 0.68rem; color: var(--muted); font-family: 'IBM Plex Mono',monospace; margin-top: 2px; }
+
+  /* TAG */
+  .tag {
+    display: inline-block; font-family: 'IBM Plex Mono',monospace; font-size: 0.65rem;
+    letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px;
+    margin-right: 4px; margin-bottom: 2px;
+  }
+  .tag-green { background: var(--light); color: var(--accent); border: 1px solid var(--border); }
+  .tag-blue  { background: var(--light2); color: var(--accent2); border: 1px solid #C5DAFF; }
+
+  /* QUOTE */
+  blockquote {
+    border-left: 3px solid var(--accent); padding: 0.5rem 1.25rem;
+    margin: 1.5rem 0; font-size: 1.05rem; font-style: italic; color: var(--ink);
+  }
+
+  /* FOOTER */
+  .doc-footer {
+    text-align: center; padding: 2rem 0 0;
+    border-top: 1px solid var(--border); color: var(--muted);
+    font-size: 0.8rem; font-family: 'IBM Plex Mono', monospace;
+  }
+</style>
+</head>
+<body>
+<button class="no-print" onclick="window.print()">🖨 Save as PDF</button>
+
+<div class="page">
+
+  <!-- COVER -->
+  <div class="cover">
+    <div class="cover-eyebrow">AI for Bharat Hackathon · PAN IIT Bangalore · Theme 12</div>
+    <div class="cover-title">🎧 Samjho<span class="cover-accent">AI</span></div>
+    <div class="cover-sub">AI-Assisted Voice Intelligence for the 1092 Citizen Helpline — Understand First, Respond Better</div>
+    <div class="cover-meta">
+      <div class="meta-item"><div class="meta-label">Hackathon</div><div class="meta-val">AI for Bharat 2026</div></div>
+      <div class="meta-item"><div class="meta-label">Theme</div><div class="meta-val">Theme 12 — 1092 Helpline</div></div>
+      <div class="meta-item"><div class="meta-label">Submission Date</div><div class="meta-val">April 29, 2026</div></div>
+      <div class="meta-item"><div class="meta-label">Team</div><div class="meta-val">[Your Name(s)]</div></div>
+      <div class="meta-item"><div class="meta-label">Contact</div><div class="meta-val">[your@email.com]</div></div>
+      <div class="meta-item"><div class="meta-label">GitHub</div><div class="meta-val">github.com/[username]/samjhoai</div></div>
+    </div>
+  </div>
+
+  <!-- 1. PROBLEM UNDERSTANDING -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <h2>Problem Understanding</h2>
+    </div>
+
+    <p>The 1092 helpline is Karnataka's primary citizen grievance channel. Thousands of citizens call daily to report crises — from blocked ration cards to water supply failures to pension payment delays. These callers speak Kannada, Hindi, English, Hinglish, and dozens of regional dialect variants. They often switch languages mid-sentence when distressed.</p>
+
+    <blockquote>"The 1092 helpline fails citizens not because agents don't care, but because the system doesn't help them understand — in real time, across languages — what the citizen is actually saying."</blockquote>
+
+    <h3>Core Failure Points</h3>
+    <ul class="doc-list">
+      <li><strong>Language mismatch:</strong> An agent comfortable only in Kannada may handle a distressed Hindi-speaking caller — neither side fully understands the other, leading to wrong department routing.</li>
+      <li><strong>Dialect richness:</strong> Bellary Kannada sounds different from Mysuru Kannada. Heavy regional accents confuse even experienced agents, let alone phonetic transcription.</li>
+      <li><strong>Emotional state ignored:</strong> A caller in genuine distress speaks quickly, repeats themselves, or uses fragmented sentences. Current systems have no mechanism to detect or adapt to this.</li>
+      <li><strong>No confirmation loop:</strong> There is no mechanism to verify that the agent understood the citizen correctly before taking action. Misunderstanding leads to misdirected tickets.</li>
+      <li><strong>Manual ticket creation:</strong> After each call, the agent manually types notes. This takes 3–5 minutes per call and introduces errors. Multiply this by thousands of calls daily.</li>
+    </ul>
+
+    <div class="callout callout-warn">
+      <div class="callout-label">The Human Cost</div>
+      When understanding fails, the consequences are real: a senior citizen's pension issue gets routed to the wrong department; a food insecurity case is marked low-priority; a water supply complaint is closed without resolution. This is not a technology problem — it is a communication infrastructure problem.
+    </div>
+  </section>
+
+  <!-- 2. SOLUTION -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <h2>Our Solution — SamjhoAI</h2>
+    </div>
+
+    <p>SamjhoAI is a real-time AI co-pilot that runs alongside the 1092 helpline agent's existing interface. It does <em>not</em> replace the agent — it empowers them. The system listens to the citizen, understands across languages, detects emotional state, and helps the agent confirm understanding before responding.</p>
+
+    <div class="callout callout-blue">
+      <div class="callout-label">Core Principle</div>
+      <strong>Samjho</strong> (समझो) means "understand" in Hindi. SamjhoAI exists to ensure correct understanding before any response. Every feature is built around this single goal.
+    </div>
+
+    <h3>The 4-Step Call Workflow</h3>
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-num">STEP 1 · LISTEN</div>
+        <div class="step-title">🎤 Real-Time Transcription</div>
+        <div class="step-desc">Citizen speaks in any language or dialect. IndicASR (production) or Web Speech API (demo) transcribes in real-time. Language is automatically detected per utterance.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 2 · UNDERSTAND</div>
+        <div class="step-title">🧠 AI Intent Analysis</div>
+        <div class="step-desc">Claude AI extracts intent, emotional state, issue category, department, priority, and a plain-language summary — in both English and the citizen's language.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 3 · VERIFY</div>
+        <div class="step-title">✅ Confirmation Loop</div>
+        <div class="step-desc">A verification question is generated in the citizen's language: "Have I understood your problem correctly?" The agent reads it aloud. Citizen confirms or clarifies.</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">STEP 4 · ACT</div>
+        <div class="step-title">🎫 Auto-Ticket + Response</div>
+        <div class="step-desc">Agent responds with AI-suggested reply. A ticket is auto-drafted with department routing, priority label, estimated resolution time, and action items.</div>
+      </div>
+    </div>
+
+    <h3>What the Agent Sees</h3>
+    <p>The agent interface has two panels side-by-side:</p>
+    <ul class="doc-list">
+      <li><strong>Left panel:</strong> Live transcript of the citizen's words with detected language tagged on each message. Agent message history below.</li>
+      <li><strong>Right panel (AI Co-Pilot):</strong> Real-time sentiment indicator (🟢 Calm / 🟡 Confused / 🔴 Distressed with score), understood issue summary in English + Devanagari, a one-click verification question, a suggested agent response, and a draft ticket. All are suggestions — agent is always in control.</li>
+    </ul>
+
+    <h3>Multilingual Capability</h3>
+    <table class="doc-table">
+      <tr><th>Language</th><th>Input (Citizen)</th><th>Output (Agent)</th></tr>
+      <tr><td class="col-key">Kannada</td><td>Spoken Kannada (all dialects)</td><td>English summary + Kannada verification Q</td></tr>
+      <tr><td class="col-key">Hindi</td><td>Spoken / typed Hindi</td><td>English summary + Hindi verification Q</td></tr>
+      <tr><td class="col-key">Hinglish</td><td>Mixed Hindi-English sentences</td><td>Detected, handled as combined</td></tr>
+      <tr><td class="col-key">English</td><td>Regional Indian English accents</td><td>English throughout</td></tr>
+      <tr><td class="col-key">Telugu / Tamil</td><td>Spoken input (with IndicASR)</td><td>Translated summary in agent's language</td></tr>
+    </table>
+  </section>
+
+  <!-- 3. TECHNICAL IMPLEMENTATION -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <h2>Technical Implementation</h2>
+    </div>
+
+    <h3>Architecture Overview</h3>
+    <table class="doc-table">
+      <tr><th>Layer</th><th>Component</th><th>Choice Rationale</th></tr>
+      <tr><td class="col-key">Voice Input</td><td>Web Speech API (demo) / IndicASR / Whisper-large (production)</td><td>IndicASR is purpose-built for Indian languages — dramatically better accuracy on dialects than generic ASR</td></tr>
+      <tr><td class="col-key">AI Core</td><td>Claude claude-sonnet-4-20250514 via Anthropic API</td><td>Best-in-class multilingual understanding, structured JSON output, instruction-following for sensitive contexts</td></tr>
+      <tr><td class="col-key">Prompt Layer</td><td>Structured system prompt + per-call context injection</td><td>Returns deterministic JSON with 10+ fields per transcript chunk; no hallucination of actions</td></tr>
+      <tr><td class="col-key">Frontend</td><td>React 18 + CSS (single HTML file)</td><td>Zero install, runs in any browser tab, works offline with fallback demo data</td></tr>
+      <tr><td class="col-key">Backend (Prod)</td><td>Node.js / FastAPI</td><td>Manages call sessions, PII masking, API key security, ticket API integration</td></tr>
+      <tr><td class="col-key">Database</td><td>PostgreSQL</td><td>Ticket history, agent feedback, sentiment trends per call centre</td></tr>
+    </table>
+
+    <h3>The AI Prompt — What It Returns</h3>
+    <p>For every transcript update, the system sends a structured prompt to Claude and receives a JSON object containing:</p>
+    <ul class="doc-list">
+      <li><code>sentiment</code>: calm | confused | distressed | neutral</li>
+      <li><code>sentimentScore</code>: 0–100 intensity score</li>
+      <li><code>sentimentReason</code>: one-sentence plain English explanation for the agent</li>
+      <li><code>understoodIssue</code>: concise summary in English</li>
+      <li><code>understoodIssueHindi</code>: same summary in Devanagari script</li>
+      <li><code>verificationQuestion</code>: confirmation sentence in citizen's detected language</li>
+      <li><code>department</code>: responsible Karnataka government department</li>
+      <li><code>priority</code>: high | medium | low with justification</li>
+      <li><code>suggestedResponse</code>: empathetic next reply for agent, in citizen's language</li>
+      <li><code>actionItems</code>: list of specific follow-up actions</li>
+      <li><code>estimatedResolutionDays</code>: SLA target based on department and priority</li>
+    </ul>
+
+    <div class="callout">
+      <div class="callout-label">Privacy Architecture — Non-Negotiable</div>
+      All phone numbers, AADHAAR numbers, addresses, and names are masked with placeholders (<code>[PHONE]</code>, <code>[NAME]</code>, <code>[ID]</code>) client-side <strong>before</strong> any transcript is sent to the Claude API. Raw PII never leaves the agent's device in an API call. This fully complies with the hackathon's requirement that hosted-LLM calls not be made on raw PII.
+    </div>
+
+    <h3>Human-in-the-Loop — By Design</h3>
+    <p>Every AI output is a suggestion, not an automated action. The agent must explicitly:</p>
+    <ul class="doc-list">
+      <li>Approve or modify the verification question before asking the citizen</li>
+      <li>Approve the ticket draft before it is created in the government system</li>
+      <li>Rate each AI suggestion (👍 / 👎) — this feedback trains the system over time</li>
+    </ul>
+    <p>No department is ever notified, and no ticket is ever created, without agent approval. The system reduces cognitive load — it does not bypass human judgment.</p>
+  </section>
+
+  <!-- 4. DEPLOYABILITY -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <h2>Real-World Deployability</h2>
+    </div>
+
+    <h3>What Does Not Change</h3>
+    <ul class="doc-list">
+      <li>The 1092 helpline telephony infrastructure requires <strong>zero modification</strong></li>
+      <li>Existing agent desktop systems are unchanged — SamjhoAI opens in a browser tab alongside them</li>
+      <li>No government database is modified — tickets are created through existing APIs</li>
+      <li>No new hardware is required at the call centre</li>
+    </ul>
+
+    <h3>Pilot Plan</h3>
+    <table class="doc-table">
+      <tr><th>Phase</th><th>Timeline</th><th>Activity</th></tr>
+      <tr><td class="col-key">Sandbox</td><td>Week 1–2</td><td>Ingest 500 anonymised historical call transcripts. Validate language detection on Kannada dialects.</td></tr>
+      <tr><td class="col-key">Pilot</td><td>Week 3–4</td><td>Live deployment with 5 agents in one call centre. Collect agent feedback on suggestion quality.</td></tr>
+      <tr><td class="col-key">Measure</td><td>Week 5–6</td><td>Measure: reduction in call handling time, misdirected tickets, agent NPS.</td></tr>
+      <tr><td class="col-key">Refine</td><td>Week 7–8</td><td>Tune prompt per issue category. Integrate with existing ticketing API. Deploy to full centre.</td></tr>
+    </table>
+
+    <h3>Scalability Path</h3>
+    <ul class="doc-list">
+      <li>Stateless per call — scales horizontally with no architectural changes</li>
+      <li>Works for any government helpline, not just 1092 — prompt is parameterised by department context</li>
+      <li>Can extend to WhatsApp / IVR — same AI layer works on text transcripts from any source</li>
+      <li>Multi-state rollout possible by swapping regional language models and department routing tables</li>
+    </ul>
+  </section>
+
+  <!-- 5. IMPACT -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <h2>Expected Impact</h2>
+    </div>
+
+    <div class="metrics">
+      <div class="metric">
+        <div class="metric-val">&lt;8%</div>
+        <div class="metric-label">Misdirected Tickets</div>
+        <div class="metric-from">down from ~30%</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">5 min</div>
+        <div class="metric-label">Avg. Call Time</div>
+        <div class="metric-from">down from 8–12 min</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">30 sec</div>
+        <div class="metric-label">Ticket Creation</div>
+        <div class="metric-from">down from 3–5 min</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">100%</div>
+        <div class="metric-label">Citizen Confirmation</div>
+        <div class="metric-from">up from 0%</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">~0</div>
+        <div class="metric-label">Language Barrier Failures</div>
+        <div class="metric-from">down from frequent</div>
+      </div>
+      <div class="metric">
+        <div class="metric-val">5+</div>
+        <div class="metric-label">Languages Supported</div>
+        <div class="metric-from">vs. 1–2 per agent today</div>
+      </div>
+    </div>
+
+    <table class="doc-table">
+      <tr><th>Stakeholder</th><th>Benefit</th></tr>
+      <tr><td class="col-key">Citizens</td><td>Assured they were understood correctly before the call ends. Issues reach the right department the first time.</td></tr>
+      <tr><td class="col-key">Agents</td><td>Real-time support across languages they don't speak. Reduced cognitive load. Faster ticket creation.</td></tr>
+      <tr><td class="col-key">Government</td><td>Accurate grievance data with sentiment trends. Audit trail of every AI suggestion and agent decision.</td></tr>
+      <tr><td class="col-key">Dept. of Personnel</td><td>Measurable SLA compliance. Dashboard showing resolution rates by department, language, priority.</td></tr>
+    </table>
+  </section>
+
+  <!-- 6. RISKS -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <h2>Risks &amp; Mitigations</h2>
+    </div>
+
+    <table class="doc-table">
+      <tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr>
+      <tr><td class="col-key">ASR accuracy for heavy dialects</td><td>Medium</td><td>Agent can correct transcription in real time. Corrections feed back to fine-tune dialect models. IndicASR outperforms generic ASR on Indian languages.</td></tr>
+      <tr><td class="col-key">AI misclassifies sentiment</td><td>Low–Medium</td><td>Sentiment is advisory only — agent always overrides. All classifications logged for model improvement. False positive rate tracked in dashboard.</td></tr>
+      <tr><td class="col-key">Internet dependency for Claude API</td><td>Medium</td><td>Cache last 20 response patterns for graceful degradation. Roadmap: on-premise Gemma / LLaMA for production deployment.</td></tr>
+      <tr><td class="col-key">Agent resistance to AI tools</td><td>Medium</td><td>UX designed as an assistant, never surveillance. Suggestions framed as options. Agents retain full control at all times.</td></tr>
+      <tr><td class="col-key">PII exposure via API</td><td>Low</td><td>Client-side PII masking before every API call. API key server-side only in production. Regular privacy audits.</td></tr>
+    </table>
+  </section>
+
+  <!-- 7. ROUND 2 PLAN -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <h2>Round 2 Implementation Plan</h2>
+    </div>
+
+    <p>Assuming access to a sandbox environment with anonymised 1092 call transcripts and government API access:</p>
+
+    <table class="doc-table">
+      <tr><th>Phase</th><th>Days</th><th>Deliverable</th></tr>
+      <tr><td class="col-key">Data Ingestion</td><td>1–3</td><td>Ingest call transcripts. Map top 20 issue categories. Validate language detection accuracy across Kannada dialects.</td></tr>
+      <tr><td class="col-key">Model Tuning</td><td>4–7</td><td>Fine-tune prompt templates per issue category. Build department routing table aligned to Karnataka government structure.</td></tr>
+      <tr><td class="col-key">Integration</td><td>8–12</td><td>Connect to 1092 ticketing API. Build agent feedback pipeline (thumbs up/down per suggestion).</td></tr>
+      <tr><td class="col-key">Pilot</td><td>13–20</td><td>Run with 5 live agents. Measure call handling time, routing accuracy, and agent NPS score.</td></tr>
+      <tr><td class="col-key">Evaluation</td><td>21–30</td><td>Compile impact metrics. Prepare demo for PAN IIT Summit. Document integration playbook for other helplines.</td></tr>
+    </table>
+  </section>
+
+  <!-- 8. DEMO -->
+  <section>
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <h2>Demo Instructions</h2>
+    </div>
+
+    <p>The working prototype is a single HTML file (<code>index.html</code>) that runs in any modern browser with zero installation required.</p>
+
+    <div class="callout callout-blue">
+      <div class="callout-label">Quick Start (30 seconds)</div>
+      Open <code>index.html</code> in Chrome or Edge → Click any scenario pill (e.g., "Hindi · Ration Card") → Watch the AI Co-Pilot panel update in real time with sentiment, understood issue, verification question, and auto-ticket.
+    </div>
+
+    <ul class="doc-list">
+      <li>Optionally enter an Anthropic API key for live AI analysis — or use the built-in demo data without any key</li>
+      <li>Click any scenario pill to simulate a real citizen call (4 scenarios: Hindi, Kannada, English, Hinglish)</li>
+      <li>Click <strong>"Use this"</strong> on the verification prompt to send it as an agent message</li>
+      <li>Click <strong>"Use as response"</strong> on the suggested reply to populate the agent input box</li>
+      <li>Type any message in any language to test live analysis with your API key</li>
+      <li>The call log at the bottom tracks all completed calls with sentiment, language, and resolution status</li>
+      <li>Click <strong>"End Call"</strong> to log the current call and see it appear in the history</li>
+    </ul>
+
+    <table class="doc-table">
+      <tr><th>Deliverable</th><th>Location</th></tr>
+      <tr><td class="col-key">Working Demo</td><td><code>index.html</code> — open in any browser</td></tr>
+      <tr><td class="col-key">This Document</td><td><code>SamjhoAI_Idea_Submission.html</code></td></tr>
+      <tr><td class="col-key">GitHub Repo</td><td>https://github.com/[username]/samjhoai</td></tr>
+      <tr><td class="col-key">Demo Video</td><td>[YouTube / Google Drive link]</td></tr>
+    </table>
+
+    <div>
+      <span class="tag tag-green">Theme 12</span>
+      <span class="tag tag-green">AI for Bharat</span>
+      <span class="tag tag-green">PAN IIT</span>
+      <span class="tag tag-blue">Real-Time AI</span>
+      <span class="tag tag-blue">Multilingual</span>
+      <span class="tag tag-blue">Human-in-Loop</span>
+      <span class="tag tag-blue">Sentiment Analysis</span>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <div class="doc-footer">
+    <p>SamjhoAI · AI for Bharat 2026 · Theme 12: 1092 Helpline · PAN IIT Bangalore × Government of Karnataka</p>
+    <p style="margin-top:6px;font-style:italic;color:#AAB8C2">"Understand first. Respond better. Serve every citizen."</p>
+  </div>
+
+</div>
+</body>
+</html>

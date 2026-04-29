@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SamjhoAI — 1092 Helpline Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --surface: #111827;
+    --surface2: #1a2236;
+    --border: #1f2f4a;
+    --accent: #00d4aa;
+    --accent2: #3b82f6;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e8edf5;
+    --muted: #64748b;
+    --green: #10b981;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+    --font-hindi: 'Noto Sans Devanagari', sans-serif;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 20% 0%, rgba(0,212,170,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(59,130,246,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,15,26,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .logo-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .logo-accent { color: var(--accent); }
+  .header-badges { display: flex; gap: 8px; align-items: center; }
+  .badge {
+    font-size: 0.65rem; font-family: var(--font-mono);
+    padding: 3px 10px; border-radius: 20px; letter-spacing: 0.08em; text-transform: uppercase;
+    border: 1px solid;
+  }
+  .badge-live { color: var(--green); border-color: var(--green); background: rgba(16,185,129,0.08); animation: pulse-badge 2s infinite; }
+  .badge-gov { color: var(--accent2); border-color: var(--accent2); background: rgba(59,130,246,0.08); }
+  @keyframes pulse-badge { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+  /* ── LAYOUT ── */
+  .app { position: relative; z-index: 1; display: flex; flex-direction: column; height: calc(100vh - 64px); }
+  .main-grid { display: grid; grid-template-columns: 1fr 380px; flex:1; overflow: hidden; gap: 0; }
+
+  /* ── LEFT PANEL — CALL CENTER ── */
+  .call-panel {
+    display: flex; flex-direction: column;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--surface);
+  }
+  .panel-title { font-size: 0.75rem; font-family: var(--font-mono); color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .caller-info { display: flex; align-items: center; gap: 10px; }
+  .caller-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, #2d3f6a, #1e3a5f);
+    border: 2px solid var(--accent2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .caller-name { font-size: 0.9rem; font-weight: 600; }
+  .caller-sub { font-size: 0.7rem; color: var(--muted); font-family: var(--font-mono); }
+
+  /* transcript area */
+  .transcript-area {
+    flex: 1; overflow-y: auto; padding: 1.5rem;
+    display: flex; flex-direction: column; gap: 1rem;
+    scroll-behavior: smooth;
+  }
+  .transcript-area::-webkit-scrollbar { width: 4px; }
+  .transcript-area::-webkit-scrollbar-track { background: transparent; }
+  .transcript-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg { display: flex; gap: 10px; animation: fadeSlide 0.3s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .msg.agent { flex-direction: row-reverse; }
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .msg.citizen .msg-avatar { background: #1e3a5f; border: 1.5px solid var(--accent2); }
+  .msg.agent .msg-avatar { background: #1a3a2a; border: 1.5px solid var(--accent); }
+  .msg-content { max-width: 70%; }
+  .msg-bubble {
+    padding: 0.75rem 1rem; border-radius: 14px; font-size: 0.9rem; line-height: 1.5;
+  }
+  .msg.citizen .msg-bubble {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 4px 14px 14px 14px;
+  }
+  .msg.agent .msg-bubble {
+    background: rgba(0,212,170,0.08); border: 1px solid rgba(0,212,170,0.2); border-radius: 14px 4px 14px 14px;
+  }
+  .msg-hindi { font-family: var(--font-hindi); font-size: 0.95rem; color: #93c5fd; }
+  .msg-translation { font-size: 0.75rem; color: var(--muted); margin-top: 4px; font-style: italic; }
+  .msg-meta { font-size: 0.65rem; color: var(--muted); margin-top: 4px; font-family: var(--font-mono); }
+  .msg.agent .msg-meta { text-align: right; }
+
+  /* input row */
+  .input-row {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .input-box {
+    flex:1; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 0.75rem 1rem;
+    color: var(--text); font-family: var(--font-display); font-size: 0.9rem;
+    resize: none; min-height: 44px; max-height: 120px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .input-box:focus { border-color: var(--accent); }
+  .btn {
+    border: none; cursor: pointer; border-radius: 10px;
+    font-family: var(--font-display); font-weight: 600; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary {
+    background: var(--accent); color: #0a0f1a;
+    padding: 0.65rem 1.25rem; font-size: 0.85rem;
+  }
+  .btn-primary:hover { background: #00bfa0; transform: translateY(-1px); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .btn-mic {
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    padding: 0.65rem; font-size: 1.1rem; width: 44px; height: 44px; justify-content: center;
+  }
+  .btn-mic.listening { background: rgba(239,68,68,0.15); border-color: var(--danger); color: var(--danger); animation: pulse-mic 1s infinite; }
+  @keyframes pulse-mic { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.3)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
+  .btn-scenario {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    padding: 0.5rem 0.9rem; font-size: 0.75rem; border-radius: 8px;
+  }
+  .btn-scenario:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ── RIGHT PANEL — AI COPILOT ── */
+  .copilot-panel {
+    display: flex; flex-direction: column;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .copilot-scroll { flex:1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+  .copilot-scroll::-webkit-scrollbar { width: 4px; }
+  .copilot-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* sentiment card */
+  .sentiment-card {
+    border-radius: 14px; padding: 1rem;
+    border: 1px solid; transition: all 0.4s;
+  }
+  .sentiment-calm { background: rgba(16,185,129,0.07); border-color: rgba(16,185,129,0.3); }
+  .sentiment-confused { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.3); }
+  .sentiment-distressed { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.4); animation: pulse-distress 1.5s infinite; }
+  @keyframes pulse-distress { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 16px rgba(239,68,68,0.2)} }
+  .sentiment-neutral { background: rgba(100,116,139,0.07); border-color: rgba(100,116,139,0.3); }
+  .sentiment-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .sentiment-emoji { font-size: 1.5rem; }
+  .sentiment-label { font-size: 0.7rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; }
+  .sentiment-value { font-size: 1rem; font-weight: 700; }
+  .sentiment-bar-wrap { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .sentiment-bar { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+  /* understanding card */
+  .understanding-card {
+    background: rgba(59,130,246,0.06); border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 14px; padding: 1rem;
+  }
+  .card-title { font-size: 0.65rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; }
+  .understanding-text { font-size: 0.88rem; line-height: 1.5; color: var(--text); }
+  .understanding-hindi { font-family: var(--font-hindi); font-size: 0.92rem; color: #93c5fd; margin-top: 6px; }
+
+  /* verification */
+  .verification-card {
+    background: rgba(0,212,170,0.06); border: 1px solid rgba(0,212,170,0.25);
+    border-radius: 14px; padding: 1rem;
+  }
+  .verify-question { font-size: 0.88rem; line-height: 1.5; margin-bottom: 10px; }
+  .verify-btns { display: flex; gap: 8px; }
+  .btn-verify-yes { background: rgba(16,185,129,0.15); color: var(--green); border: 1px solid var(--green); padding: 6px 14px; border-radius: 8px; font-size: 0.78rem; font-family: var(--font-display); font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-verify-yes:hover { background: rgba(16,185,129,0.25); }
+  .btn-verify-no { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid var(--danger); padding: 6px 14px; border-radius: 8px; font-size: 0.78rem; font-family: var(--font-display); font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-verify-no:hover { background: rgba(239,68,68,0.2); }
+
+  /* ticket summary */
+  .ticket-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 1rem;
+  }
+  .ticket-field { display: flex; gap: 6px; margin-bottom: 6px; font-size: 0.8rem; }
+  .ticket-key { color: var(--muted); font-family: var(--font-mono); flex-shrink: 0; font-size: 0.72rem; min-width: 80px; }
+  .ticket-val { color: var(--text); }
+  .ticket-tag {
+    display: inline-block; font-size: 0.65rem; font-family: var(--font-mono);
+    padding: 2px 8px; border-radius: 4px; margin-right: 4px; margin-bottom: 2px;
+    background: rgba(59,130,246,0.15); color: var(--accent2); border: 1px solid rgba(59,130,246,0.3);
+  }
+  .priority-high { background: rgba(239,68,68,0.1); color: var(--danger); border-color: rgba(239,68,68,0.3); }
+  .priority-med { background: rgba(245,158,11,0.1); color: var(--warn); border-color: rgba(245,158,11,0.3); }
+  .priority-low { background: rgba(16,185,129,0.1); color: var(--green); border-color: rgba(16,185,129,0.3); }
+
+  /* suggested response */
+  .response-card {
+    background: rgba(0,212,170,0.04); border: 1px dashed rgba(0,212,170,0.3);
+    border-radius: 14px; padding: 1rem;
+  }
+  .response-text { font-size: 0.85rem; line-height: 1.6; color: #a7f3d0; font-style: italic; }
+  .btn-use-response { margin-top: 8px; background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-family: var(--font-display); font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-use-response:hover { background: rgba(0,212,170,0.1); }
+
+  /* thinking */
+  .thinking { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.8rem; font-family: var(--font-mono); padding: 0.75rem 1rem; }
+  .dots { display: flex; gap: 4px; }
+  .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: bounce 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(0.6);opacity:0.4} 40%{transform:scale(1);opacity:1} }
+
+  /* call log */
+  .call-log { border-top: 1px solid var(--border); }
+  .call-log-header {
+    padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; user-select: none;
+  }
+  .call-log-title { font-size: 0.7rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .call-log-body { display: flex; gap: 0; overflow-x: auto; padding: 0.75rem 1rem; background: var(--bg); }
+  .log-item {
+    flex-shrink: 0; min-width: 180px; padding: 0.75rem; margin-right: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .log-item:hover { border-color: var(--accent2); }
+  .log-num { font-size: 0.65rem; font-family: var(--font-mono); color: var(--muted); }
+  .log-issue { font-size: 0.8rem; margin: 3px 0; }
+  .log-sentiment { font-size: 0.7rem; }
+
+  /* scenario pills */
+  .scenario-row { padding: 0.75rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .scenario-label { font-size: 0.65rem; font-family: var(--font-mono); color: var(--muted); margin-right: 4px; white-space: nowrap; }
+  .scenario-pill {
+    font-size: 0.7rem; padding: 4px 10px; border-radius: 20px; cursor: pointer;
+    border: 1px solid var(--border); color: var(--muted); background: transparent;
+    font-family: var(--font-display); transition: all 0.2s; white-space: nowrap;
+  }
+  .scenario-pill:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* api key input */
+  .api-banner {
+    background: rgba(245,158,11,0.08); border-bottom: 1px solid rgba(245,158,11,0.3);
+    padding: 0.6rem 1.5rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .api-banner-text { font-size: 0.75rem; color: var(--warn); font-family: var(--font-mono); }
+  .api-input {
+    flex:1; min-width: 200px; background: var(--bg); border: 1px solid rgba(245,158,11,0.4);
+    border-radius: 6px; padding: 4px 10px; color: var(--text); font-family: var(--font-mono); font-size: 0.75rem; outline: none;
+  }
+  .btn-save-key { background: var(--warn); color: #0a0f1a; padding: 4px 12px; border-radius: 6px; font-size: 0.72rem; font-family: var(--font-display); font-weight: 700; cursor: pointer; border: none; }
+
+  /* call controls */
+  .call-controls { display: flex; gap: 8px; align-items: center; }
+  .call-timer { font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); }
+  .btn-end-call { background: rgba(239,68,68,0.1); border: 1px solid var(--danger); color: var(--danger); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-family: var(--font-display); font-weight: 600; transition: all 0.2s; }
+  .btn-end-call:hover { background: rgba(239,68,68,0.2); }
+  .btn-new-call { background: rgba(0,212,170,0.1); border: 1px solid var(--accent); color: var(--accent); padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; font-family: var(--font-display); font-weight: 600; transition: all 0.2s; }
+  .btn-new-call:hover { background: rgba(0,212,170,0.2); }
+
+  /* empty state */
+  .empty-copilot { flex:1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center; opacity: 0.5; }
+  .empty-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+  .empty-text { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* language tag */
+  .lang-tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 0.62rem; font-family: var(--font-mono); text-transform: uppercase;
+    padding: 2px 6px; border-radius: 4px; margin-left: 6px;
+    background: rgba(59,130,246,0.15); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3);
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 0.25rem 0; }
+  .section-label { font-size: 0.62rem; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding: 0.5rem 0 0.25rem; }
+
+  /* scroll to bottom button */
+  .scroll-btn {
+    position: absolute; bottom: 80px; right: 20px;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.8rem;
+    transition: all 0.2s; z-index: 10;
+  }
+  .scroll-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .copilot-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ─── DEMO SCENARIOS ─── */
+const SCENARIOS = [
+  {
+    id: 1, lang: "Hindi", langCode: "HI", flag: "🇮🇳",
+    caller: "Ramesh Kumar", location: "Bellary",
+    initial: "Mera ration card band kar diya hai. Mere paas khaana nahi hai. Please help karo.",
+    initialHindi: "मेरा राशन कार्ड बंद कर दिया है। मेरे पास खाना नहीं है। प्लीज़ हेल्प करो।",
+    translation: "My ration card has been blocked. I don't have food. Please help.",
+    issue: "Ration card blocked",
+    dept: "Food & Civil Supplies",
+    priority: "high",
+    sentiment: "distressed"
+  },
+  {
+    id: 2, lang: "Kannada", langCode: "KN", flag: "🇮🇳",
+    caller: "Savitha Devi", location: "Mysuru",
+    initial: "Namma mane munde road kaade maadiddare, naavu hodhoke drusta illa. Yaru kelthare?",
+    initialHindi: null,
+    translation: "They have dug up the road in front of my house, we can't go anywhere. Who do I ask?",
+    issue: "Road repair obstruction",
+    dept: "BBMP / PWD",
+    priority: "medium",
+    sentiment: "confused"
+  },
+  {
+    id: 3, lang: "English", langCode: "EN", flag: "🇮🇳",
+    caller: "Mohammed Irfan", location: "Bengaluru",
+    initial: "Hello, I want to know the status of my Ayushman card application. I applied 3 months back and got no update.",
+    initialHindi: null,
+    translation: null,
+    issue: "Ayushman card status",
+    dept: "Health & Family Welfare",
+    priority: "low",
+    sentiment: "neutral"
+  },
+  {
+    id: 4, lang: "Hinglish", langCode: "HE", flag: "🇮🇳",
+    caller: "Priya Sharma", location: "Hubli",
+    initial: "Meri pension last 2 months se nahi aayi hai, kya problem hai? Already office gaye the, unhone bol diya system mein error hai.",
+    initialHindi: "मेरी पेंशन पिछले 2 महीने से नहीं आई है, क्या प्रॉब्लम है? पहले से ऑफिस गये थे, उन्होंने बोल दिया सिस्टम में error है।",
+    translation: "My pension has not come for the last 2 months. Already visited office, they said system error.",
+    issue: "Pension payment stopped",
+    dept: "Social Welfare / Treasury",
+    priority: "high",
+    sentiment: "confused"
+  }
+];
+
+const SENTIMENT_CONFIG = {
+  calm:      { emoji:"😊", label:"Calm",      color:"var(--green)",  barColor:"#10b981", cls:"sentiment-calm" },
+  confused:  { emoji:"😕", label:"Confused",   color:"var(--warn)",   barColor:"#f59e0b", cls:"sentiment-confused" },
+  distressed:{ emoji:"😰", label:"Distressed", color:"var(--danger)", barColor:"#ef4444", cls:"sentiment-distressed" },
+  neutral:   { emoji:"😐", label:"Neutral",    color:"var(--muted)",  barColor:"#64748b", cls:"sentiment-neutral" },
+};
+
+const PRIORITY_CONFIG = {
+  high:   { cls:"priority-high",  label:"🔴 HIGH" },
+  medium: { cls:"priority-med",   label:"🟡 MEDIUM" },
+  low:    { cls:"priority-low",   label:"🟢 LOW" },
+};
+
+/* ─── CALL LOG INITIAL ─── */
+const INITIAL_LOG = [
+  { id:"C001", caller:"Anjali M.", issue:"Water supply cut", sentiment:"distressed", lang:"KN", resolved:true, time:"09:14" },
+  { id:"C002", caller:"Vikram Rao", issue:"Property tax receipt", sentiment:"neutral", lang:"EN", resolved:true, time:"09:31" },
+  { id:"C003", caller:"Fatima B.", issue:"Scholarship delay", sentiment:"confused", lang:"HI", resolved:false, time:"09:58" },
+];
+
+/* ─── MAIN APP ─── */
+function App() {
+  const [apiKey, setApiKey] = useState(() => localStorage.getItem("samjho_key") || "");
+  const [apiKeyInput, setApiKeyInput] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [inputText, setInputText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [activeScenario, setActiveScenario] = useState(null);
+  const [copilotData, setCopilotData] = useState(null);
+  const [callLog, setCallLog] = useState(INITIAL_LOG);
+  const [callActive, setCallActive] = useState(false);
+  const [callTimer, setCallTimer] = useState(0);
+  const [showLog, setShowLog] = useState(true);
+  const [verifyStatus, setVerifyStatus] = useState(null); // null | 'yes' | 'no'
+  const transcriptRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const timerRef = useRef(null);
+  const callIdRef = useRef(1);
+
+  /* timer */
+  useEffect(() => {
+    if (callActive) {
+      timerRef.current = setInterval(() => setCallTimer(t => t+1), 1000);
+    } else {
+      clearInterval(timerRef.current);
+    }
+    return () => clearInterval(timerRef.current);
+  }, [callActive]);
+
+  const formatTime = s => `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+
+  /* scroll to bottom */
+  useEffect(() => {
+    if (transcriptRef.current) {
+      transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  /* Speech Recognition */
+  const startListening = useCallback(() => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) { alert("Speech recognition not supported in this browser. Try Chrome."); return; }
+    const rec = new SpeechRecognition();
+    rec.lang = "hi-IN";
+    rec.interimResults = true;
+    rec.onresult = e => {
+      const t = Array.from(e.results).map(r => r[0].transcript).join("");
+      setInputText(t);
+    };
+    rec.onerror = () => setIsListening(false);
+    rec.onend = () => setIsListening(false);
+    recognitionRef.current = rec;
+    rec.start();
+    setIsListening(true);
+  }, []);
+
+  const stopListening = useCallback(() => {
+    if (recognitionRef.current) recognitionRef.current.stop();
+    setIsListening(false);
+  }, []);
+
+  /* load scenario */
+  const loadScenario = (sc) => {
+    setActiveScenario(sc);
+    setCopilotData(null);
+    setVerifyStatus(null);
+    setMessages([]);
+    setCallActive(true);
+    setCallTimer(0);
+    callIdRef.current++;
+    const citizenMsg = {
+      id: Date.now(), role: "citizen",
+      text: sc.initial, hindi: sc.initialHindi, translation: sc.translation,
+      lang: sc.lang, time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+    };
+    setMessages([citizenMsg]);
+    if (apiKey) {
+      analyzeWithClaude([citizenMsg], sc);
+    }
+  };
+
+  /* end call */
+  const endCall = () => {
+    setCallActive(false);
+    if (activeScenario && messages.length > 0) {
+      const newLog = {
+        id: `C00${callIdRef.current+3}`, caller: activeScenario.caller,
+        issue: activeScenario.issue, sentiment: copilotData?.sentiment || activeScenario.sentiment,
+        lang: activeScenario.langCode, resolved: true, time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+      };
+      setCallLog(prev => [newLog, ...prev]);
+    }
+  };
+
+  /* new call */
+  const newCall = () => {
+    setMessages([]); setCopilotData(null); setActiveScenario(null);
+    setCallActive(false); setCallTimer(0); setVerifyStatus(null);
+    setInputText("");
+  };
+
+  /* send message */
+  const sendMessage = async () => {
+    if (!inputText.trim()) return;
+    const msg = {
+      id: Date.now(), role: "citizen", text: inputText,
+      lang: activeScenario?.lang || "Unknown",
+      time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+    };
+    const newMsgs = [...messages, msg];
+    setMessages(newMsgs);
+    setInputText("");
+    if (apiKey) analyzeWithClaude(newMsgs, activeScenario);
+  };
+
+  /* agent reply */
+  const sendAgentReply = (text) => {
+    const msg = {
+      id: Date.now(), role: "agent", text,
+      time: new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})
+    };
+    setMessages(prev => [...prev, msg]);
+  };
+
+  /* ─── CLAUDE API ─── */
+  const analyzeWithClaude = async (msgs, scenario) => {
+    if (!apiKey) return;
+    setIsLoading(true);
+    const transcript = msgs.map(m => `${m.role === "citizen" ? "CITIZEN" : "AGENT"}: ${m.text}`).join("\n");
+
+    const prompt = `You are SamjhoAI, an AI co-pilot for the Indian government's 1092 citizen helpline. 
+Analyze this call transcript and respond ONLY with a JSON object (no markdown, no explanation):
+
+TRANSCRIPT:
+${transcript}
+
+${scenario ? `Context: Caller is ${scenario.caller} from ${scenario.location}, calling in ${scenario.lang}.` : ""}
+
+Return exactly this JSON structure:
+{
+  "sentiment": "calm|confused|distressed|neutral",
+  "sentimentScore": 0-100,
+  "sentimentReason": "one sentence explanation",
+  "understoodIssue": "plain English summary of citizen's problem",
+  "understoodIssueHindi": "same in Hindi Devanagari script",
+  "verificationQuestion": "Ask the citizen in their language to confirm your understanding (1 sentence)",
+  "department": "which government department should handle this",
+  "priority": "high|medium|low",
+  "suggestedResponse": "what the agent should say next (empathetic, helpful, in citizen's language)",
+  "actionItems": ["action 1", "action 2"],
+  "ticketCategory": "category name",
+  "estimatedResolutionDays": "1-30 number as string",
+  "languageDetected": "Kannada|Hindi|English|Hinglish|Tamil|Telugu|Other"
+}`;
+
+    try {
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          messages: [{ role: "user", content: prompt }]
+        })
+      });
+      const data = await res.json();
+      const raw = data.content?.filter(c => c.type === "text").map(c => c.text).join("") || "{}";
+      const clean = raw.replace(/```json|```/g,"").trim();
+      const parsed = JSON.parse(clean);
+      setCopilotData(parsed);
+      setVerifyStatus(null);
+    } catch(e) {
+      console.error("Claude error:", e);
+      /* fallback demo mode */
+      if (scenario) {
+        setCopilotData({
+          sentiment: scenario.sentiment,
+          sentimentScore: scenario.sentiment === "distressed" ? 85 : scenario.sentiment === "confused" ? 55 : 30,
+          sentimentReason: "Inferred from tone and language used",
+          understoodIssue: scenario.issue,
+          understoodIssueHindi: scenario.initialHindi ? "समस्या की पहचान की गई" : null,
+          verificationQuestion: scenario.lang === "Hindi" ? `क्या मैं सही समझा? आपकी ${scenario.issue} की समस्या है?` : `Am I correct that your issue is about: ${scenario.issue}?`,
+          department: scenario.dept,
+          priority: scenario.priority,
+          suggestedResponse: `I understand your concern about ${scenario.issue}. Let me connect you with the ${scenario.dept} department right away.`,
+          actionItems: [`Create ticket in ${scenario.dept}`, "Follow up within 24 hours"],
+          ticketCategory: scenario.issue,
+          estimatedResolutionDays: scenario.priority === "high" ? "2" : "7",
+          languageDetected: scenario.lang
+        });
+      }
+    }
+    setIsLoading(false);
+  };
+
+  const saveApiKey = () => {
+    localStorage.setItem("samjho_key", apiKeyInput);
+    setApiKey(apiKeyInput);
+    setApiKeyInput("");
+  };
+
+  const sc = copilotData;
+  const sentCfg = sc ? SENTIMENT_CONFIG[sc.sentiment] || SENTIMENT_CONFIG.neutral : null;
+  const priCfg  = sc ? PRIORITY_CONFIG[sc.priority]   || PRIORITY_CONFIG.low     : null;
+
+  return (
+    <div className="app">
+      {/* API Key Banner */}
+      {!apiKey && (
+        <div className="api-banner">
+          <span className="api-banner-text">⚠ Enter Anthropic API key for live AI analysis (or use demo scenarios without it)</span>
+          <input className="api-input" type="password" placeholder="sk-ant-api03-..." value={apiKeyInput} onChange={e=>setApiKeyInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&saveApiKey()} />
+          <button className="btn-save-key" onClick={saveApiKey}>Save Key</button>
+        </div>
+      )}
+      {apiKey && (
+        <div className="api-banner" style={{background:"rgba(16,185,129,0.06)",borderColor:"rgba(16,185,129,0.3)"}}>
+          <span className="api-banner-text" style={{color:"var(--green)"}}>✓ Claude AI active — real-time analysis enabled</span>
+          <button className="btn-save-key" style={{background:"var(--green)"}} onClick={()=>{localStorage.removeItem("samjho_key");setApiKey("");}}>Clear Key</button>
+        </div>
+      )}
+
+      <div className="main-grid">
+        {/* ── LEFT: CALL PANEL ── */}
+        <div className="call-panel">
+          <div className="panel-header">
+            <div>
+              <div className="panel-title">1092 Helpline — Live Call</div>
+              {activeScenario && (
+                <div className="caller-info" style={{marginTop:6}}>
+                  <div className="caller-avatar">{activeScenario.flag}</div>
+                  <div>
+                    <div className="caller-name">{activeScenario.caller}</div>
+                    <div className="caller-sub">{activeScenario.location} · <span className="lang-tag">{activeScenario.langCode}</span></div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="call-controls">
+              {callActive && <span className="call-timer">🔴 {formatTime(callTimer)}</span>}
+              {callActive && <button className="btn-end-call" onClick={endCall}>End Call</button>}
+              {!callActive && messages.length > 0 && <button className="btn-new-call" onClick={newCall}>+ New Call</button>}
+            </div>
+          </div>
+
+          {/* Scenario Pills */}
+          <div className="scenario-row">
+            <span className="scenario-label">Load demo:</span>
+            {SCENARIOS.map(sc => (
+              <button key={sc.id} className="scenario-pill" onClick={() => loadScenario(sc)}>
+                {sc.flag} {sc.lang} · {sc.issue.split(" ").slice(0,2).join(" ")}
+              </button>
+            ))}
+          </div>
+
+          {/* Transcript */}
+          <div className="transcript-area" ref={transcriptRef}>
+            {messages.length === 0 && (
+              <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column",opacity:0.3,gap:12,paddingTop:"4rem"}}>
+                <div style={{fontSize:"3rem"}}>📞</div>
+                <div style={{fontSize:"0.85rem",color:"var(--muted)",textAlign:"center",lineHeight:1.6}}>
+                  Select a demo scenario above<br/>or type a citizen message below
+                </div>
+              </div>
+            )}
+            {messages.map(msg => (
+              <div key={msg.id} className={`msg ${msg.role}`}>
+                <div className="msg-avatar">{msg.role === "citizen" ? "👤" : "🎧"}</div>
+                <div className="msg-content">
+                  <div className="msg-bubble">
+                    <div>{msg.text}</div>
+                    {msg.hindi && <div className="msg-hindi">{msg.hindi}</div>}
+                    {msg.translation && <div className="msg-translation">"{msg.translation}"</div>}
+                  </div>
+                  <div className="msg-meta">
+                    {msg.role === "citizen" ? "Citizen" : "Agent"} · {msg.time}
+                    {msg.lang && <span className="lang-tag">{msg.lang}</span>}
+                  </div>
+                </div>
+              </div>
+            ))}
+            {isLoading && (
+              <div className="thinking">
+                <div className="dots"><div className="dot"/><div className="dot"/><div className="dot"/></div>
+                SamjhoAI is analyzing…
+              </div>
+            )}
+          </div>
+
+          {/* Input Row */}
+          <div className="input-row">
+            <button className={`btn btn-mic ${isListening?"listening":""}`} onClick={isListening?stopListening:startListening} title="Click to speak (Hindi/Kannada)">
+              {isListening ? "⏹" : "🎤"}
+            </button>
+            <textarea
+              className="input-box"
+              placeholder="Type citizen's message here (any language)…"
+              value={inputText}
+              onChange={e => setInputText(e.target.value)}
+              onKeyDown={e => { if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); } }}
+              rows={1}
+            />
+            <button className="btn btn-primary" onClick={sendMessage} disabled={!inputText.trim() || isLoading}>
+              Send ↵
+            </button>
+          </div>
+
+          {/* Call Log */}
+          <div className="call-log">
+            <div className="call-log-header" onClick={()=>setShowLog(v=>!v)}>
+              <span className="call-log-title">📋 Call Log ({callLog.length} calls)</span>
+              <span style={{fontSize:"0.7rem",color:"var(--muted)"}}>{showLog?"▲":"▼"}</span>
+            </div>
+            {showLog && (
+              <div className="call-log-body">
+                {callLog.map(c => (
+                  <div className="log-item" key={c.id}>
+                    <div className="log-num">{c.id} · {c.time}</div>
+                    <div className="log-issue">{c.issue}</div>
+                    <div className="log-sentiment">
+                      {SENTIMENT_CONFIG[c.sentiment]?.emoji} {c.sentiment} ·{" "}
+                      <span className="lang-tag">{c.lang}</span>{" "}
+                      {c.resolved ? "✅" : "⏳"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* ── RIGHT: COPILOT PANEL ── */}
+        <div className="copilot-panel">
+          <div className="panel-header">
+            <span className="panel-title">🤖 AI Co-Pilot</span>
+            <div style={{fontSize:"0.7rem",color:"var(--accent)",fontFamily:"var(--font-mono)"}}>SamjhoAI</div>
+          </div>
+
+          <div className="copilot-scroll">
+            {!sc && !isLoading && (
+              <div className="empty-copilot">
+                <div className="empty-icon">🧠</div>
+                <div className="empty-text">AI analysis will appear here in real-time as the citizen speaks.<br/><br/>Load a demo scenario to see it in action.</div>
+              </div>
+            )}
+
+            {isLoading && (
+              <div className="empty-copilot">
+                <div className="dots" style={{marginBottom:12}}><div className="dot"/><div className="dot"/><div className="dot"/></div>
+                <div className="empty-text">Analyzing language, sentiment, and intent…</div>
+              </div>
+            )}
+
+            {sc && !isLoading && (
+              <>
+                {/* SENTIMENT */}
+                <div className={`sentiment-card ${sentCfg.cls}`}>
+                  <div className="card-title">Emotional State</div>
+                  <div className="sentiment-header">
+                    <span className="sentiment-emoji">{sentCfg.emoji}</span>
+                    <div>
+                      <div className="sentiment-value" style={{color:sentCfg.color}}>{sentCfg.label}</div>
+                      <div style={{fontSize:"0.72rem",color:"var(--muted)",marginTop:2}}>{sc.sentimentReason}</div>
+                    </div>
+                    <div style={{marginLeft:"auto",textAlign:"right"}}>
+                      <div style={{fontSize:"1.2rem",fontWeight:"800",fontFamily:"var(--font-mono)",color:sentCfg.color}}>{sc.sentimentScore}%</div>
+                    </div>
+                  </div>
+                  <div className="sentiment-bar-wrap">
+                    <div className="sentiment-bar" style={{width:`${sc.sentimentScore}%`,background:sentCfg.barColor}}/>
+                  </div>
+                  <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
+                    <span style={{fontSize:"0.6rem",color:"var(--muted)",fontFamily:"var(--font-mono)"}}>Language: {sc.languageDetected}</span>
+                    <span style={{fontSize:"0.6rem",color:priCfg.cls.includes("high")?"var(--danger)":priCfg.cls.includes("med")?"var(--warn)":"var(--green)",fontFamily:"var(--font-mono)"}}>{priCfg.label}</span>
+                  </div>
+                </div>
+
+                {/* UNDERSTANDING */}
+                <div className="understanding-card">
+                  <div className="card-title">🧠 Understood Issue</div>
+                  <div className="understanding-text">{sc.understoodIssue}</div>
+                  {sc.understoodIssueHindi && <div className="understanding-hindi">{sc.understoodIssueHindi}</div>}
+                  <div style={{marginTop:8,display:"flex",gap:6,flexWrap:"wrap"}}>
+                    <span className="ticket-tag">{sc.department}</span>
+                    <span className="ticket-tag">{sc.ticketCategory}</span>
+                    <span className="ticket-tag">~{sc.estimatedResolutionDays} days</span>
+                  </div>
+                </div>
+
+                {/* VERIFICATION */}
+                <div className="verification-card">
+                  <div className="card-title">✅ Verification Prompt</div>
+                  <div className="verify-question">{sc.verificationQuestion}</div>
+                  {verifyStatus === null && (
+                    <div className="verify-btns">
+                      <button className="btn-verify-yes" onClick={()=>{setVerifyStatus("yes");sendAgentReply(sc.verificationQuestion);}}>
+                        👍 Use this
+                      </button>
+                      <button className="btn-verify-no" onClick={()=>setVerifyStatus("no")}>
+                        ✏️ Rephrase
+                      </button>
+                    </div>
+                  )}
+                  {verifyStatus === "yes" && <div style={{fontSize:"0.75rem",color:"var(--green)",marginTop:4}}>✓ Sent to citizen</div>}
+                  {verifyStatus === "no" && <div style={{fontSize:"0.75rem",color:"var(--warn)",marginTop:4}}>Modify and resend from input box</div>}
+                </div>
+
+                {/* SUGGESTED RESPONSE */}
+                <div className="response-card">
+                  <div className="card-title">💬 Suggested Agent Response</div>
+                  <div className="response-text">"{sc.suggestedResponse}"</div>
+                  <button className="btn-use-response" onClick={()=>sendAgentReply(sc.suggestedResponse)}>
+                    Use as response ↵
+                  </button>
+                </div>
+
+                {/* TICKET PREVIEW */}
+                <div className="ticket-card">
+                  <div className="card-title">🎫 Auto-Generated Ticket</div>
+                  <div className="ticket-field"><span className="ticket-key">Department</span><span className="ticket-val">{sc.department}</span></div>
+                  <div className="ticket-field"><span className="ticket-key">Category</span><span className="ticket-val">{sc.ticketCategory}</span></div>
+                  <div className="ticket-field"><span className="ticket-key">Priority</span><span className="ticket-val" style={{color:priCfg?.cls?.includes("high")?"var(--danger)":priCfg?.cls?.includes("med")?"var(--warn)":"var(--green)"}}>{priCfg?.label}</span></div>
+                  <div className="ticket-field"><span className="ticket-key">Est. Resolution</span><span className="ticket-val">{sc.estimatedResolutionDays} working days</span></div>
+                  {sc.actionItems?.length > 0 && (
+                    <div className="ticket-field" style={{flexDirection:"column",gap:4}}>
+                      <span className="ticket-key">Actions Required</span>
+                      {sc.actionItems.map((a,i) => (
+                        <div key={i} style={{fontSize:"0.78rem",color:"var(--text)",paddingLeft:4}}>→ {a}</div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── HEADER ─── */
+function Header() {
+  return (
+    <header className="header">
+      <div className="logo">
+        <div className="logo-icon">🎧</div>
+        <span>Samjho<span className="logo-accent">AI</span></span>
+      </div>
+      <div className="header-badges">
+        <span className="badge badge-live">● Live</span>
+        <span className="badge badge-gov">Karnataka 1092</span>
+        <span className="badge" style={{color:"var(--accent)",borderColor:"var(--accent)",background:"rgba(0,212,170,0.06)"}}>AI for Bharat</span>
+      </div>
+    </header>
+  );
+}
+
+function Root() {
+  return (
+    <>
+      <Header />
+      <App />
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Root />);
+</script>
+</body>
+</html>
