@@ -159,9 +159,8 @@ samjhoai/
 
 |Name|Role|
 |-|-|
-|\[Shanti Priya]|\[Role]|
-|\[Kumar Gaurav]|\[Role]|
-|\[Team Member 3]|\[Role]|
+|\[Shanti Priya]|\[Team leader]|
+|\[Kumar Gaurav]|\[Team Member]|
 
 \---
 
